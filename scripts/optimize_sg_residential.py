@@ -364,23 +364,23 @@ def score_entry(entry: dict) -> float:
 
 
 def select(
+   
+def select(
     entries: list[dict],
     limit: int,
     max_per_subnet: int,
 ) -> list[dict]:
+    """严格筛选：只选择已确认非 Hosting 的新加坡 IP。"""
 
     alive = [
         e for e in entries
         if e.get("probe", {}).get("alive")
+        and e.get("res_verified") is True
     ]
 
-    # 排序优先级:
-    # 已确认住宅 > 核验失败保留观察 > 机房误标直接不选
-
+    # 排序：综合探测耗时、上游延迟、存活天数
     alive.sort(
         key=lambda e: (
-            e.get("res_verified") is False,
-            e.get("res_verified") is None,
             score_entry(e),
             -e.get("uptime", 0),
         )
@@ -393,6 +393,7 @@ def select(
     for e in alive:
         ip = e["ip"]
 
+        # 同一个 IP 只保留一个最优端口
         if ip in seen_ips:
             continue
 
@@ -405,6 +406,7 @@ def select(
             )
         )
 
+        # 同一网段限制数量
         if subnet_count[subnet] >= max_per_subnet:
             continue
 
@@ -580,6 +582,10 @@ def main() -> None:
     )
 
     args = parser.parse_args()
+    if args.no_ipapi:
+    raise RuntimeError(
+        "严格住宅筛选模式必须启用 ip-api 核验，不能使用 --no-ipapi"
+    )
 
     print("=== 新加坡住宅出口优选 ===")
 
