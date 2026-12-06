@@ -581,9 +581,9 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.no_ipapi:
-    raise RuntimeError(
-        "严格住宅筛选模式必须启用 ip-api 核验，不能使用 --no-ipapi"
-    )
+        raise RuntimeError(
+            "严格住宅筛选模式必须启用 ip-api 核验，不能使用 --no-ipapi"
+        )
 
     print("=== 新加坡住宅出口优选 ===")
 
