@@ -13,11 +13,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 25
 
-      - uses: actions/setup-python@v5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
@@ -25,16 +28,17 @@ jobs:
         env:
           SG_RES_LIMIT: '60'
           MAX_PER_SUBNET: '2'
-          PROBE_TIMEOUT: '3'
-          PROBE_WORKERS: '96'
+          PROBE_TIMEOUT: '4'
+          PROBE_WORKERS: '64'
         run: python scripts/optimize_sg_residential.py
 
       - name: 有变化才提交
         run: |
           git config user.name "sg-residential-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           if git diff --quiet -- output/; then
-            echo "输出无变化, 跳过提交"
+            echo "输出无变化，跳过提交"
           else
             git add output/
             git commit -m "chore: 更新新加坡住宅出口优选池 $(date -u '+%Y-%m-%d %H:%M') UTC"
