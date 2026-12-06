@@ -2,7 +2,8 @@ name: 优选新加坡住宅出口
 
 on:
   schedule:
-  workflow_dispatch: {}
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
