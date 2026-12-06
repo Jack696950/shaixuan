@@ -364,8 +364,6 @@ def score_entry(entry: dict) -> float:
 
 
 def select(
-   
-def select(
     entries: list[dict],
     limit: int,
     max_per_subnet: int,
