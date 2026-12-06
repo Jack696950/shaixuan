@@ -1,0 +1,43 @@
+name: 优选新加坡住宅出口
+
+on:
+  schedule:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sg-residential-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 拉取上游并优选新加坡住宅出口
+        env:
+          SG_RES_LIMIT: '60'
+          MAX_PER_SUBNET: '2'
+          PROBE_TIMEOUT: '3'
+          PROBE_WORKERS: '96'
+        run: python scripts/optimize_sg_residential.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name "sg-residential-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- output/; then
+            echo "输出无变化, 跳过提交"
+          else
+            git add output/
+            git commit -m "chore: 更新新加坡住宅出口优选池 $(date -u '+%Y-%m-%d %H:%M') UTC"
+            git push
+          fi
